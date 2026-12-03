@@ -1,13 +1,25 @@
 name: benchmark
+# The parser ranking moves with new releases of Ruby and of the parser
+# gems more than with commits here, so check it weekly, and on pushes
+# and pull requests only when they touch the preference list, a parser,
+# the benchmark or the dependencies.
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "**/*.md"
+    paths: &paths
+      - "lib/multi_xml/constants.rb"
+      - "lib/multi_xml/parsers/**"
+      - "benchmark.rb"
+      - "benchmark/**"
+      - "Gemfile"
+      - "multi_xml.gemspec"
+      - "Rakefile"
+      - ".github/workflows/benchmark.yml"
   pull_request:
     branches: [main]
-    paths-ignore:
-      - "**/*.md"
+    paths: *paths
+  schedule:
+    - cron: "0 5 * * 1"
   workflow_dispatch:
 
 jobs:
