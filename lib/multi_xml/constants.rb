@@ -71,9 +71,9 @@ module MultiXML
   # Parser libraries in preference order (fastest first)
   #
   # TruffleRuby's JIT narrows the gap between pure-Ruby and FFI-bound
-  # parsers, so rexml moves ahead of nokogiri and oga falls to last.
-  # libxml stays ahead of rexml. ox leads the list but is filtered out
-  # of auto-detection by ParserResolution#skip_on_platform?.
+  # parsers, so rexml moves ahead of oga, which falls to last. libxml
+  # and nokogiri stay ahead of rexml. ox leads the list but is filtered
+  # out of auto-detection by ParserResolution#skip_on_platform?.
   #
   # @api public
   # @return [Array<Array>] pairs of [require_path, parser_symbol]
@@ -84,8 +84,8 @@ module MultiXML
     [
       ["ox", :ox],
       ["libxml-ruby", :libxml],
-      ["rexml/document", :rexml],
       ["nokogiri", :nokogiri],
+      ["rexml/document", :rexml],
       ["oga", :oga]
     ].freeze
   else
