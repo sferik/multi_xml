@@ -156,8 +156,7 @@ module MultiXML
         def format_name(name)
           return name if @mode == :preserve
 
-          # An empty name has no local part, so it still goes through split
-          (name.include?(PREFIX_SEPARATOR) || name.empty?) ? name.split(PREFIX_SEPARATOR, 2).last : name
+          name.include?(PREFIX_SEPARATOR) ? name.split(PREFIX_SEPARATOR, 2).last : name
         end
 
         # Check whether an attribute name is an xmlns declaration
