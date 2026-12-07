@@ -35,6 +35,24 @@ module MultiXML
       #
       # @api private
       class Handler
+        # Separator between a namespace prefix and a local name
+        #
+        # @api private
+        PREFIX_SEPARATOR = ":".freeze
+        private_constant :PREFIX_SEPARATOR
+
+        # Attribute name of a default namespace declaration
+        #
+        # @api private
+        XMLNS = "xmlns".freeze
+        private_constant :XMLNS
+
+        # Start of the attribute name of a prefixed namespace declaration
+        #
+        # @api private
+        XMLNS_PREFIX = "xmlns:".freeze
+        private_constant :XMLNS_PREFIX
+
         # Create a new SAX handler
         #
         # @api private
@@ -58,7 +76,7 @@ module MultiXML
         # @return [void]
         def start_element(name)
           child = {}
-          add_value(current, format_name(name.to_s), child)
+          add_value(current, format_name(name_string(name)), child)
           @stack << child
         end
 
@@ -74,7 +92,7 @@ module MultiXML
         def attr(name, value)
           return if @stack.size < 2
 
-          name = name.to_s
+          name = name_string(name)
           return if xmlns_decl?(name) && @mode != :preserve
 
           add_attribute_value(current, format_name(name), value)
@@ -118,13 +136,28 @@ module MultiXML
         # @return [Hash] current hash being built
         def current = @stack.last
 
+        # Convert an element or attribute name to a String
+        #
+        # Ox passes names as Symbols. Symbol#name returns the frozen name
+        # without the new String that Symbol#to_s allocates.
+        #
+        # @api private
+        # @param name [Symbol, String] Element or attribute name
+        # @return [String] the name as a String
+        def name_string(name)
+          name.is_a?(Symbol) ? name.name : name.to_s
+        end
+
         # Format a prefixed-or-local name according to the namespace mode
         #
         # @api private
         # @param name [String] Prefixed or local name
         # @return [String] formatted name
         def format_name(name)
-          (@mode == :preserve) ? name : name.split(":", 2).last
+          return name if @mode == :preserve
+
+          # An empty name has no local part, so it still goes through split
+          (name.include?(PREFIX_SEPARATOR) || name.empty?) ? name.split(PREFIX_SEPARATOR, 2).last : name
         end
 
         # Check whether an attribute name is an xmlns declaration
@@ -133,7 +166,7 @@ module MultiXML
         # @param name [String] Attribute name
         # @return [Boolean] true if xmlns or xmlns:*
         def xmlns_decl?(name)
-          name == "xmlns" || name.start_with?("xmlns:")
+          name == XMLNS || name.start_with?(XMLNS_PREFIX)
         end
 
         # Add a value to a hash, folding into an array on collision

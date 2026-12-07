@@ -19,6 +19,13 @@ class KeyTransformTest < Minitest::Test
     assert_equal "plain string", undasherize_keys("plain string")
   end
 
+  def test_undasherize_keys_keeps_a_key_without_a_dash
+    # Frozen, but not the interned literal, so that a copy is another object
+    key = (+"name").freeze
+
+    assert_same key, undasherize_keys({key => "John"}).keys.first
+  end
+
   def test_symbolize_keys_with_array
     assert_equal [{name: "John"}, {name: "Jane"}], symbolize_keys([{"name" => "John"}, {"name" => "Jane"}])
   end

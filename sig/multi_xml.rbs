@@ -172,6 +172,9 @@ module MultiXML
   def self.deprecate_alias: (Symbol name, Symbol replacement) -> Symbol
 
   module Helpers
+    DASH: String
+    UNDERSCORE: String
+
     # Recursively convert all hash keys to symbols
     # Uses case/when type dispatch - Steep can't track flow narrowing
     def self?.symbolize_keys: (untyped data) -> untyped
