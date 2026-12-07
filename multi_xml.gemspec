@@ -25,7 +25,7 @@ Gem::Specification.new do |spec|
   # Specify which files should be added to the gem when it is released.
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
   spec.files = Dir.chdir(__dir__) do
-    `git ls-files -z lib sig CHANGELOG.md LICENSE.md README.md`.split("\x0")
+    `git ls-files -z lib sig .yardopts CHANGELOG.md CONTRIBUTING.md LICENSE.md README.md`.split("\x0")
   end
   spec.bindir = "exe"
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
