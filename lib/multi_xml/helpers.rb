@@ -6,6 +6,20 @@ module MultiXML
   #
   # @api public
   module Helpers
+    # Dash that {.undasherize_keys} replaces, frozen so that a call
+    # does not allocate it
+    #
+    # @api private
+    DASH = "-".freeze
+    private_constant :DASH
+
+    # Underscore that {.undasherize_keys} writes, frozen so that a call
+    # does not allocate it
+    #
+    # @api private
+    UNDERSCORE = "_".freeze
+    private_constant :UNDERSCORE
+
     module_function
 
     # Recursively convert all hash keys to symbols
@@ -27,7 +41,7 @@ module MultiXML
     # @example Convert dashed keys
     #   undasherize_keys({"first-name" => "John"}) #=> {"first_name" => "John"}
     def undasherize_keys(data)
-      transform_keys(data) { |key| key.tr("-", "_") }
+      transform_keys(data) { |key| key.include?(DASH) ? key.tr(DASH, UNDERSCORE) : key }
     end
 
     # Recursively typecast XML values based on type attributes
@@ -192,9 +206,10 @@ module MultiXML
     # @return [Hash, Array, Object] Transformed data
     def transform_keys(data, &block)
       case data
-      when Hash then data.each_with_object(
-        {} #: Hash[Symbol, MultiXML::xmlValue] # rubocop:disable Layout/LeadingCommentSpace
-      ) { |(key, value), acc| acc[yield(key)] = transform_keys(value, &block) }
+      when Hash
+        result = {} #: Hash[Symbol, MultiXML::xmlValue] # rubocop:disable Layout/LeadingCommentSpace
+        data.each { |key, value| result[yield(key)] = transform_keys(value, &block) }
+        result
       when Array then data.map { |item| transform_keys(item, &block) }
       else data
       end
