@@ -33,6 +33,8 @@ DOM_PARSERS.merge(SAX_PARSERS).each do |parser_name, (require_name, class_name, 
   $VERBOSE = original_verbose if require_name == "oga"
 
   klass = Class.new(Minitest::Test) do
+    cover "MultiXML*"
+
     include test_module
 
     const_set(:PARSER, parser_name)
