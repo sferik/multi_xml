@@ -190,6 +190,8 @@ NAMESPACE_PARSERS.each do |parser_name, require_name|
   require_parser.call(require_name)
 
   klass = Class.new(Minitest::Test) do
+    cover "MultiXML*"
+
     include NamespaceHandlingMatrix
 
     const_set(:PARSER, parser_name)

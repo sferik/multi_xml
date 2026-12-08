@@ -8,8 +8,6 @@ module MultiXML
     module Ox
       extend MultiXML::Parser
 
-      module_function
-
       # Exception class raised on Ox parse failure
       # @api private
       ParseError = ::Ox::ParseError
@@ -20,7 +18,7 @@ module MultiXML
       # @param io [IO] IO-like object containing XML
       # @param namespaces [Symbol] Namespace handling mode
       # @return [Hash] Parsed XML as a hash
-      def parse(io, namespaces: :strip)
+      def self.parse(io, namespaces: :strip)
         handler = Handler.new(namespaces)
         ::Ox.sax_parse(handler, io, convert_special: true, skip: :skip_return)
         handler.result
@@ -59,7 +57,7 @@ module MultiXML
         # @param mode [Symbol] Namespace handling mode
         # @return [Handler] new handler instance
         def initialize(mode)
-          @mode = mode
+          @preserve = mode == :preserve
           @stack = [{}]
         end
 
@@ -93,7 +91,7 @@ module MultiXML
           return if @stack.size < 2
 
           name = name_string(name)
-          return if xmlns_decl?(name) && @mode != :preserve
+          return if xmlns_decl?(name) && !@preserve
 
           add_attribute_value(current, format_name(name), value)
         end
@@ -112,7 +110,8 @@ module MultiXML
         # @param _name [Symbol, String] Element name (unused)
         # @return [void]
         def end_element(_name)
-          strip_whitespace_content if current.key?(TEXT_CONTENT_KEY)
+          content = current[TEXT_CONTENT_KEY]
+          strip_whitespace_content(content) if content
           @stack.pop
         end
 
@@ -125,7 +124,7 @@ module MultiXML
         # @return [void]
         # @raise [Ox::ParseError] always
         def error(message, line, column)
-          raise ::Ox::ParseError, "#{message} at #{line}:#{column}"
+          raise ParseError, "#{message} at #{line}:#{column}"
         end
 
         private
@@ -138,14 +137,15 @@ module MultiXML
 
         # Convert an element or attribute name to a String
         #
-        # Ox passes names as Symbols. Symbol#name returns the frozen name
-        # without the new String that Symbol#to_s allocates.
+        # Ox passes names as Symbols, or as Strings when Ox's symbolize
+        # option is off. Symbol#name returns the frozen name without the
+        # new String that Symbol#to_s allocates.
         #
         # @api private
         # @param name [Symbol, String] Element or attribute name
         # @return [String] the name as a String
         def name_string(name)
-          name.is_a?(Symbol) ? name.name : name.to_s
+          name.instance_of?(Symbol) ? name.name : name
         end
 
         # Format a prefixed-or-local name according to the namespace mode
@@ -154,7 +154,7 @@ module MultiXML
         # @param name [String] Prefixed or local name
         # @return [String] formatted name
         def format_name(name)
-          return name if @mode == :preserve
+          return name if @preserve
 
           name.include?(PREFIX_SEPARATOR) ? name.split(PREFIX_SEPARATOR, 2).last : name
         end
@@ -202,7 +202,7 @@ module MultiXML
         # @param value [Object] Value to append
         # @return [Array] array with both values
         def merge_values(existing, value)
-          existing.is_a?(Array) ? existing << value : [existing, value]
+          existing.instance_of?(Array) ? existing << value : [existing, value]
         end
 
         # Add an attribute value while keeping document order on collisions
@@ -229,17 +229,17 @@ module MultiXML
         # @param value [String] Attribute value to insert
         # @return [Array] Updated value list
         def insert_attribute_before_children(values, value)
-          child_index = values.index { |entry| entry.is_a?(Hash) } || values.length
-          values.dup.insert(child_index, value)
+          child_index = values.index { |entry| entry.instance_of?(Hash) } || values.length
+          values.insert(child_index, value)
         end
 
         # Remove empty or whitespace-only text content from the current hash
         #
         # @api private
+        # @param content [String] Text content of the current hash
         # @return [void]
-        def strip_whitespace_content
-          content = current[TEXT_CONTENT_KEY]
-          should_remove = content.empty? || (current.size > 1 && content.strip.empty?)
+        def strip_whitespace_content(content)
+          should_remove = content.empty? || (current.size > 1 && content.lstrip.empty?)
           current.delete(TEXT_CONTENT_KEY) if should_remove
         end
       end
