@@ -26,10 +26,11 @@ module MultiXML
       # @param hash [Hash] Accumulator hash for results
       # @param mode [Symbol] Namespace handling mode (:strip, :preserve)
       # @return [Hash] Hash representation of the node
-      def node_to_hash(node, hash = {}, mode: :strip)
-        node_hash = {TEXT_CONTENT_KEY => +""}
+      def node_to_hash(node, hash = {}, mode:)
+        content = +""
+        node_hash = {TEXT_CONTENT_KEY => content}
         add_value(hash, format_element_name(node, mode), node_hash)
-        collect_children(node, node_hash, mode)
+        collect_children(node, node_hash, content, mode)
         collect_namespace_decls(node, node_hash, mode)
         collect_attributes(node, node_hash, mode)
         strip_whitespace_content(node_hash)
@@ -59,14 +60,15 @@ module MultiXML
       # @api private
       # @param node [Object] Parent node
       # @param node_hash [Hash] Hash to populate
+      # @param content [String] Text buffer for the node's content
       # @param mode [Symbol] Namespace handling mode
       # @return [void]
-      def collect_children(node, node_hash, mode)
+      def collect_children(node, node_hash, content, mode)
         each_child(node) do |child|
           if child.element?
             node_to_hash(child, node_hash, mode: mode)
           elsif text_or_cdata?(child)
-            node_hash[TEXT_CONTENT_KEY] << child.content
+            content << child.content
           end
         end
       end
@@ -171,8 +173,8 @@ module MultiXML
       # @param value [String] Attribute value to insert
       # @return [Array] Updated value list
       def insert_attribute_before_children(values, value)
-        child_index = values.index { |entry| entry.is_a?(Hash) } || values.length
-        values.dup.insert(child_index, value)
+        child_index = values.index { |entry| entry.instance_of?(Hash) } || values.length
+        values.insert(child_index, value)
       end
 
       # Remove empty or whitespace-only text content
@@ -181,8 +183,8 @@ module MultiXML
       # @param node_hash [Hash] Hash to clean up
       # @return [void]
       def strip_whitespace_content(node_hash)
-        content = node_hash[TEXT_CONTENT_KEY]
-        should_remove = content.empty? || (node_hash.size > 1 && content.strip.empty?)
+        content = node_hash.fetch(TEXT_CONTENT_KEY)
+        should_remove = content.empty? || (node_hash.size > 1 && content.lstrip.empty?)
         node_hash.delete(TEXT_CONTENT_KEY) if should_remove
       end
     end
