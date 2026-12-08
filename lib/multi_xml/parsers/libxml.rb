@@ -13,7 +13,7 @@ module MultiXML
 
       # Exception class raised on LibXML parse failure
       # @api private
-      ParseError = ::LibXML::XML::Error
+      ParseError = LibXML::XML::Error
 
       # Parse XML from an IO object
       #
@@ -23,7 +23,7 @@ module MultiXML
       # @return [Hash] Parsed XML as a hash
       # @raise [LibXML::XML::Error] if XML is malformed
       def parse(io, namespaces: :strip)
-        node_to_hash(::LibXML::XML::Parser.io(io).parse.root, mode: namespaces)
+        node_to_hash(LibXML::XML::Parser.io(io).parse.root, mode: namespaces)
       end
 
       private
@@ -66,7 +66,7 @@ module MultiXML
       # @param attr [LibXML::XML::Attr] Attribute node
       # @return [Array<String, nil>] prefix and local name
       def attr_parts(attr)
-        [attr.ns? ? attr.ns.prefix : nil, attr.name]
+        [attr.ns&.prefix, attr.name]
       end
     end
   end
