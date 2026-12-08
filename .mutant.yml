@@ -12,6 +12,7 @@ requires:
   - mutant/minitest/coverage
   # Parsers load lazily, so require each one mutant should cover
   - multi_xml/parsers/ox
+  - multi_xml/parsers/rexml
 
 matcher:
   subjects:

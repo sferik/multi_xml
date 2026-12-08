@@ -61,12 +61,12 @@ module MultiXML
       # Produce a name string for a given [prefix, local] tuple
       #
       # @api private
-      # @param prefix [String, nil] Namespace prefix
+      # @param prefix [String] Namespace prefix, empty when there is none
       # @param local [String] Local part of the name
       # @param mode [Symbol] Namespace handling mode
       # @return [String] formatted name
       def format_name(prefix, local, mode)
-        (mode == :preserve && prefix && !prefix.empty?) ? "#{prefix}:#{local}" : local
+        (mode == :preserve && !prefix.empty?) ? "#{prefix}:#{local}" : local
       end
 
       # Collapse an element into a hash with attributes and content
@@ -97,9 +97,9 @@ module MultiXML
       def collect_attributes(element, mode)
         element.attributes.each_attribute.with_object({}) do |attr, hash|
           if xmlns_decl?(attr)
-            add_attribute_value(hash, xmlns_decl_key(attr), attr.value) if mode == :preserve
+            add_to_hash(hash, xmlns_decl_key(attr), attr.value) if mode == :preserve
           else
-            add_attribute_value(hash, format_attr_name(attr, mode), attr.value)
+            add_to_hash(hash, format_attr_name(attr, mode), attr.value)
           end
         end
       end
@@ -110,7 +110,7 @@ module MultiXML
       # @param attr [REXML::Attribute] Attribute to inspect
       # @return [Boolean] true if xmlns declaration
       def xmlns_decl?(attr)
-        attr.prefix == "xmlns" || ((attr.prefix.nil? || attr.prefix.empty?) && attr.name == "xmlns")
+        attr.prefix == "xmlns" || (attr.prefix.empty? && attr.name == "xmlns")
       end
 
       # Build the key for an xmlns declaration under :preserve
@@ -138,12 +138,9 @@ module MultiXML
       # @api private
       # @param hash [Hash] Target hash
       # @param element [REXML::Element] Element with text
-      # @return [Hash] Updated hash
+      # @return [void]
       def add_text_content(hash, element)
-        return hash unless element.has_text?
-
-        text = element.texts.map(&:value).join
-        add_to_hash(hash, TEXT_CONTENT_KEY, text)
+        add_to_hash(hash, TEXT_CONTENT_KEY, element.texts.map(&:value).join) if element.has_text?
       end
 
       # Add a value to a hash, handling duplicates as arrays
@@ -156,42 +153,13 @@ module MultiXML
       def add_to_hash(hash, key, value)
         existing = hash[key]
         hash[key] = if existing
-          existing.is_a?(Array) ? existing << value : [existing, value]
-        elsif value.is_a?(Array)
+          existing.instance_of?(Array) ? existing << value : [existing, value]
+        elsif value.instance_of?(Array)
           [value]
         else
           value
         end
         hash
-      end
-
-      # Add an attribute value while keeping document order on collisions
-      #
-      # @api private
-      # @param hash [Hash] Target hash
-      # @param key [String] Attribute key
-      # @param value [String] Attribute value
-      # @return [Hash] Updated hash
-      def add_attribute_value(hash, key, value)
-        existing = hash[key]
-        hash[key] = case existing
-        when nil then value
-        when Array then insert_attribute_before_children(existing, value)
-        when Hash then [value, existing]
-        else [existing, value]
-        end
-        hash
-      end
-
-      # Insert a later attribute before any child-element entries
-      #
-      # @api private
-      # @param values [Array] Existing colliding values
-      # @param value [String] Attribute value to insert
-      # @return [Array] Updated value list
-      def insert_attribute_before_children(values, value)
-        child_index = values.index { |entry| entry.is_a?(Hash) } || values.length
-        values.dup.insert(child_index, value)
       end
 
       # Check if element contains only whitespace text
@@ -200,7 +168,7 @@ module MultiXML
       # @param element [REXML::Element] Element to check
       # @return [Boolean] true if whitespace only
       def whitespace_only?(element)
-        element.texts.join.strip.empty?
+        element.texts.join.lstrip.empty?
       end
     end
   end
