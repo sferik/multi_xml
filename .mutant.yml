@@ -13,6 +13,7 @@ requires:
   # Parsers load lazily, so require each one mutant should cover
   - multi_xml/parsers/ox
   - multi_xml/parsers/rexml
+  - multi_xml/parsers/oga
 
 matcher:
   subjects:
