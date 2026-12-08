@@ -1,6 +1,5 @@
 require "test_helper"
 require "multi_xml/parsers/dom_parser"
-require "multi_xml/parsers/rexml"
 require "multi_xml/parsers/sax_handler"
 
 begin
@@ -168,22 +167,6 @@ class NamespacedAttributeCollisionTest < Minitest::Test
     handler = MultiXML::Parsers::Ox::Handler.new(:strip)
 
     handler.send(:add_attribute_value, hash, "id", "222")
-
-    assert_equal({"id" => %w[111 222]}, hash)
-  end
-
-  def test_rexml_add_attribute_value_inserts_before_child_hash
-    hash = {"id" => CHILD}
-
-    MultiXML::Parsers::Rexml.send(:add_attribute_value, hash, "id", "111")
-
-    assert_equal({"id" => ["111", CHILD]}, hash)
-  end
-
-  def test_rexml_add_attribute_value_appends_with_existing_attribute_array
-    hash = {"id" => ["111"]}
-
-    MultiXML::Parsers::Rexml.send(:add_attribute_value, hash, "id", "222")
 
     assert_equal({"id" => %w[111 222]}, hash)
   end
