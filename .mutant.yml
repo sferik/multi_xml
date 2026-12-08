@@ -14,6 +14,7 @@ requires:
   - multi_xml/parsers/ox
   - multi_xml/parsers/rexml
   - multi_xml/parsers/oga
+  - multi_xml/parsers/nokogiri
 
 matcher:
   subjects:
