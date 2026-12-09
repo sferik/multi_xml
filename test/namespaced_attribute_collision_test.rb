@@ -38,10 +38,6 @@ end
 class SaxHandlerCollisionHelper
   include MultiXML::Parsers::SaxHandler
 
-  def initialize
-    super(:strip)
-  end
-
   def replace_current(value)
     @stack = [value]
   end
