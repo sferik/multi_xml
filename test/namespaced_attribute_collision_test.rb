@@ -39,7 +39,7 @@ class SaxHandlerCollisionHelper
   include MultiXML::Parsers::SaxHandler
 
   def initialize
-    initialize_handler(:strip)
+    super(:strip)
   end
 
   def replace_current(value)

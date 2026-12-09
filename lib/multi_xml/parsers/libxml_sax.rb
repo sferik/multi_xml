@@ -102,15 +102,6 @@ module MultiXML
         include ::LibXML::XML::SaxParser::Callbacks
         include SaxHandler
 
-        # Create a new SAX handler
-        #
-        # @api private
-        # @param mode [Symbol] Namespace handling mode
-        # @return [Handler] new handler instance
-        def initialize(mode)
-          initialize_handler(mode)
-        end
-
         # Handle start of document (no-op)
         #
         # @api private

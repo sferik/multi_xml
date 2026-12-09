@@ -14,12 +14,12 @@ module MultiXML
     #
     # @api private
     module SaxHandler
-      # Initialize the handler state
+      # Create a handler with empty state
       #
       # @api private
       # @param mode [Symbol] Namespace handling mode
       # @return [void]
-      def initialize_handler(mode)
+      def initialize(mode)
         @mode = mode
         @result = {}
         @stack = [@result]
@@ -72,7 +72,7 @@ module MultiXML
       # @param text [String] Text to append
       # @return [void]
       def append_text(text)
-        current[TEXT_CONTENT_KEY] << text
+        @stack.last.fetch(TEXT_CONTENT_KEY) << text
       end
 
       # Build the list of attributes to apply at element-end
@@ -151,8 +151,8 @@ module MultiXML
       # @param value [String] Attribute value to insert
       # @return [Array] Updated value list
       def insert_attribute_before_children(values, value)
-        child_index = values.index { |entry| entry.is_a?(Hash) } || values.length
-        values.dup.insert(child_index, value)
+        child_index = values.index { |entry| entry.instance_of?(Hash) } || values.length
+        values.insert(child_index, value)
       end
 
       # Remove empty or whitespace-only text content from the current hash
@@ -160,9 +160,10 @@ module MultiXML
       # @api private
       # @return [void]
       def strip_whitespace_content
-        content = current[TEXT_CONTENT_KEY]
-        should_remove = content.empty? || (current.size > 1 && content.strip.empty?)
-        current.delete(TEXT_CONTENT_KEY) if should_remove
+        node = @stack.last
+        content = node.fetch(TEXT_CONTENT_KEY)
+        should_remove = content.empty? || (node.size > 1 && content.lstrip.empty?)
+        node.delete(TEXT_CONTENT_KEY) if should_remove
       end
     end
   end

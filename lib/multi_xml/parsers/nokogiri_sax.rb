@@ -10,8 +10,6 @@ module MultiXML
     module NokogiriSax
       extend MultiXML::Parser
 
-      module_function
-
       # Exception class raised on Nokogiri parse failure
       # @api private
       ParseError = ::Nokogiri::XML::SyntaxError
@@ -23,7 +21,7 @@ module MultiXML
       # @param namespaces [Symbol] Namespace handling mode
       # @return [Hash] Parsed XML as a hash
       # @raise [Nokogiri::XML::SyntaxError] if XML is malformed
-      def parse(xml, namespaces: :strip)
+      def self.parse(xml, namespaces: :strip)
         io = xml.respond_to?(:read) ? xml : StringIO.new(xml)
         return {} if io.eof?
 
@@ -41,30 +39,6 @@ module MultiXML
       # @api private
       class Handler < ::Nokogiri::XML::SAX::Document
         include SaxHandler
-
-        # Create a new SAX handler
-        #
-        # @api private
-        # @param mode [Symbol] Namespace handling mode
-        # @return [Handler] new handler instance
-        def initialize(mode)
-          super()
-          initialize_handler(mode)
-        end
-
-        # Handle start of document (no-op)
-        #
-        # @api private
-        # @return [void]
-        def start_document
-        end
-
-        # Handle end of document (no-op)
-        #
-        # @api private
-        # @return [void]
-        def end_document
-        end
 
         # Handle parse errors
         #
@@ -87,10 +61,9 @@ module MultiXML
         # @param _uri [String, nil] Element namespace URI (unused)
         # @param ns [Array] Namespace declarations as [prefix, uri] pairs
         # @return [void]
-        def start_element_namespace(local, attrs = [], prefix = nil, _uri = nil, ns = []) # rubocop:disable Metrics/ParameterLists, Naming/MethodParameterName
-          ns_decls = ns.map { |p, u| [normalize(p), u] }
-          attr_tuples = attrs.map { |a| [normalize(a.prefix), a.localname, a.value] }
-          handle_start_element_ns(local, normalize(prefix), attr_tuples, ns_decls)
+        def start_element_namespace(local, attrs, prefix, _uri, ns) # rubocop:disable Naming/MethodParameterName
+          attr_tuples = attrs.map { |attr| [attr.prefix, attr.localname, attr.value] }
+          handle_start_element_ns(local, prefix, attr_tuples, ns)
         end
 
         # Handle end of a namespaced element
@@ -100,7 +73,7 @@ module MultiXML
         # @param _prefix [String, nil] Namespace prefix (unused)
         # @param _uri [String, nil] Namespace URI (unused)
         # @return [void]
-        def end_element_namespace(_local, _prefix = nil, _uri = nil)
+        def end_element_namespace(_local, _prefix, _uri)
           handle_end_element
         end
 
@@ -111,17 +84,6 @@ module MultiXML
         # @return [void]
         def characters(text) = append_text(text)
         alias_method :cdata_block, :characters
-
-        private
-
-        # Normalize a value, returning nil for empty or nil input
-        #
-        # @api private
-        # @param value [String, nil] Value to normalize
-        # @return [String, nil] value or nil if empty
-        def normalize(value)
-          (value.nil? || value.to_s.empty?) ? nil : value
-        end
       end
     end
   end

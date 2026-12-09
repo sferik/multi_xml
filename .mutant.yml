@@ -16,6 +16,7 @@ requires:
   - multi_xml/parsers/oga
   - multi_xml/parsers/nokogiri
   - multi_xml/parsers/libxml
+  - multi_xml/parsers/nokogiri_sax
 
 matcher:
   subjects:
