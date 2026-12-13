@@ -129,7 +129,7 @@ module MultiXML
     match = ISO_WEEK_DATE.match(string)
     raise ArgumentError, "invalid date" unless match
 
-    date = Date.commercial(Integer(match[:year]), Integer(match[:week]), Integer(match[:day] || "1"))
+    date = Date.commercial(Integer(match[:year], 10), Integer(match[:week], 10), Integer(match[:day] || "1"))
     Time.utc(date.year, date.month, date.day)
   end
   private_class_method :parse_iso_week_datetime

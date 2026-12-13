@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Parse zero-padded years and weeks as decimal in the ISO week date fallback, so dates such as `2020-W08` and `2020-W09` work on affected JRuby versions.
+
 ## [0.9.1] - 2026-05-04
 
 ### Fixed
