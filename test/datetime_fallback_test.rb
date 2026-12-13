@@ -23,11 +23,17 @@ class DateTimeFallbackTest < Minitest::Test
     end
   end
 
-  def test_iso_week_fallback_reads_zero_padded_fields_as_decimal
+  def test_iso_week_fallback_reads_zero_padded_weeks_as_decimal
     DateTime.stub(:parse, ->(*) { raise NoMethodError, "jruby date bug" }) do
       assert_equal Time.utc(2020, 2, 17), MultiXML::PARSE_DATETIME.call("2020-W08")
       assert_equal Time.utc(2020, 2, 24), MultiXML::PARSE_DATETIME.call("2020-W09")
+    end
+  end
+
+  def test_iso_week_fallback_reads_zero_padded_years_as_decimal
+    DateTime.stub(:parse, ->(*) { raise NoMethodError, "jruby date bug" }) do
       assert_equal Time.utc(800, 3, 2), MultiXML::PARSE_DATETIME.call("0800-W10")
+      assert_equal Time.utc(100, 3, 2), MultiXML::PARSE_DATETIME.call("0100-W10")
     end
   end
 
