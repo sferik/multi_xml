@@ -1,0 +1,42 @@
+name: Rank
+# Whether MultiXML::PARSER_PREFERENCE is still fastest first on each Ruby
+# (see duel/parsers_rank.rb). The ranking moves with new releases of Ruby
+# and of the parser gems more than with commits here, so it runs weekly,
+# and on the pull requests that change the order, a parser, the rank, or
+# the dependencies (which Dependabot's do).
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "lib/multi_xml/constants.rb"
+      - "lib/multi_xml/parser_resolution.rb"
+      - "lib/multi_xml/parsers/**"
+      - "duel/parsers_rank.rb"
+      - "duel/documents.rb"
+      - ".duel.rb"
+      - "Gemfile"
+      - "multi_xml.gemspec"
+      - ".github/workflows/rank.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rank:
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ["4.0", "jruby-10.0", "jruby-10.1", "truffleruby"]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ matrix.ruby-version }}
+        bundler-cache: true
+    # Duel warms each parser up until it's steady before it measures, so
+    # TruffleRuby's and JRuby's JITs aren't measured cold.
+    - run: bundle exec duel rank

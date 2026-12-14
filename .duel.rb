@@ -5,6 +5,10 @@
 # change is compared when it touches lib/ or ext/ (or the benchmarks, or
 # this file), and releases are tagged v*.
 Duel.configure do |c|
+  # `duel rank` (duel-rank), which checks that PARSER_PREFERENCE is still
+  # fastest first (see duel/parsers_rank.rb).
+  c.use :rank
+
   # The library each version's workers require (from the gemspec, unless
   # this says otherwise).
   # c.library = "multi_xml"

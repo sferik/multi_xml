@@ -6,11 +6,11 @@ name: dependabot auto-merge
 on:
   workflow_run:
     workflows:
-      - "benchmark"
       - "docs"
       - "linter"
       - "mutation tests"
       - "Perf"
+      - "Rank"
       - "tests"
       - "typecheck"
     types: [completed]

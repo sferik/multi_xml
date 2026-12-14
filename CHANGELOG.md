@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Replace the parser benchmark suite (`benchmark.rb` and `rake benchmark`) with a [duel-rank](https://github.com/sferik/duel-ruby/tree/main/plugins/rank) rank (`duel/parsers_rank.rb`), which checks that `PARSER_PREFERENCE` is still fastest first by parsing the same shapes of XML. Run it with `bundle exec duel rank`. CI runs it weekly on each engine, and on pull requests that change the order, a parser or the dependencies, and fails if a later parser is more than 10% faster than an earlier one with 99% confidence, measuring every pair of parsers, not only neighbors.
+
 ### Fixed
 
 - Parse zero-padded years and weeks as decimal in the ISO week date fallback, so dates such as `2020-W08` and `2020-W09` work on affected JRuby versions.

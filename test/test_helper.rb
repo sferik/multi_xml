@@ -30,8 +30,6 @@ require "simplecov"
 
 SimpleCov.start do
   skip "/test"
-  skip "/benchmark"
-  skip "/benchmark.rb"
   # libxml-ruby and ox are :ruby-only gems, so their parser files are
   # unreachable on Windows / JRuby and would drag coverage below 100%.
   if windows? || jruby?
