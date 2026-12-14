@@ -90,73 +90,43 @@ one that loads successfully:
 
 This is the library's built-in default selection order, not a guarantee that
 the list is globally fastest for every workload. Real-world performance depends
-on the document shape and the Ruby implementation, and the benchmark suite
-below also measures SAX backends that are not part of automatic parser
-detection. REXML is a Ruby default gem, so it's always available as a
-last-resort fallback on any supported Ruby. If you have a workload where a
-different backend is faster, set it explicitly with
-`MultiXML.parser = :your_parser`.
+on the document shape and the Ruby implementation. REXML is a Ruby default
+gem, so it's always available as a last-resort fallback on any supported Ruby.
+If you have a workload where a different backend is faster, set it explicitly
+with `MultiXML.parser = :your_parser`.
 
-## Benchmarking Parsers
-
-This repo includes a benchmark suite that compares every available built-in
-backend across multiple XML shapes and sizes instead of relying on a single
-synthetic document. The workloads cover:
-
-- shallow and wide XML
-- deeply nested XML
-- record batches with repeated siblings
-- attribute-dense elements
-- mixed-content sections
-- namespace-heavy feeds
-- a large catalog-style document
-
-Run the full benchmark with:
-
-```bash
-bundle exec rake benchmark
-```
-
-You can also run the script directly for shorter runs or Markdown-friendly
-output:
-
-```bash
-bundle exec ruby benchmark.rb --quick
-bundle exec ruby benchmark.rb --format=markdown
-```
-
-The output includes:
-
-- a single best-overall parser based on the equal-weight geometric mean of
-  per-scenario relative throughput
-- an overall ranking table for every parser
-- a scenario matrix showing which parser won each workload
-- an exclusions table when a parser crashes or produces mismatched output on a
-  valid workload
-
-Allocation efficiency is reported as a secondary metric using allocated Ruby
-objects per parse so ties on throughput are easier to interpret.
+## Ranking Parsers
 
 `PARSER_PREFERENCE` drives auto-detection (see "Configuration" above) and is
-ordered fastest-first per the benchmark suite. CI re-runs the benchmark on
-each supported runtime and fails if the observed ranking diverges from this
-table:
+ordered fastest-first. A weekly CI job checks that it still is on each
+supported runtime, with
+[duel-rank](https://github.com/sferik/duel-ruby/tree/main/plugins/rank)
+(`duel/parsers_rank.rb`): it parses XML of several shapes and sizes
+(shallow and wide, deeply nested, record batches, attribute-dense, mixed
+content, a namespace-heavy feed, and a catalog), each counting the same,
+and fails if a later parser is more than 10% faster than an earlier one.
+A parser the runtime can't load is left out, and the run says why. Run it
+yourself with:
+
+```bash
+bundle exec duel rank
+```
+
+The order it checks, on each runtime:
 
 | rank | CRuby/MRI  | JRuby      | TruffleRuby |
 | ---- | ---------- | ---------- | ----------- |
 | 1    | `ox`       | —          | —           |
 | 2    | `libxml`   | —          | `libxml`    |
 | 3    | `nokogiri` | `nokogiri` | `rexml`     |
-| 4    | `oga`      | —          | `nokogiri`  |
+| 4    | `oga`      | `oga`      | `nokogiri`  |
 | 5    | `rexml`    | `rexml`    | `oga`       |
 
 A dash means the parser isn't usable on that runtime. `ox` has no JRuby
 build and is filtered out of TruffleRuby auto-detection (its SAX callbacks
-miscompile under the JIT after warmup); `libxml-ruby` has no JRuby build;
-`oga` 3.x crashes on JRuby 10 (its precompiled Java backend was built
-against an older JRuby API). TruffleRuby's JIT narrows the FFI-vs-pure-Ruby
-gap for the remaining backends, so `rexml` moves ahead of `nokogiri` and
-`oga` falls to last.
+miscompile under the JIT after warmup); `libxml-ruby` has no JRuby build.
+TruffleRuby's JIT narrows the FFI-vs-pure-Ruby gap for the remaining
+backends, so `rexml` moves ahead of `nokogiri` and `oga` falls to last.
 
 ## Supported Ruby Versions
 

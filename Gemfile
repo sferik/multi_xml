@@ -29,8 +29,11 @@ gem "yard", ">= 0.9.38"
 gem "yardstick", ">= 0.9.9"
 
 group :development do
-  # Duel requires Ruby 3.3 or later
-  gem "duel", ">= 0.3.2" if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.3")
+  # Duel and duel-rank require Ruby 3.3 or later
+  if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.3")
+    gem "duel", ">= 0.4"
+    gem "duel-rank", ">= 0.4"
+  end
   gem "stackprof", platforms: :mri
 end
 
