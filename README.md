@@ -117,16 +117,17 @@ The order it checks, on each runtime:
 | rank | CRuby/MRI  | JRuby      | TruffleRuby |
 | ---- | ---------- | ---------- | ----------- |
 | 1    | `ox`       | —          | —           |
-| 2    | `libxml`   | —          | `libxml`    |
-| 3    | `nokogiri` | `nokogiri` | `rexml`     |
+| 2    | `libxml`   | —          | `rexml`     |
+| 3    | `nokogiri` | `nokogiri` | `libxml`    |
 | 4    | `oga`      | `oga`      | `nokogiri`  |
 | 5    | `rexml`    | `rexml`    | `oga`       |
 
 A dash means the parser isn't usable on that runtime. `ox` has no JRuby
 build and is filtered out of TruffleRuby auto-detection (its SAX callbacks
 miscompile under the JIT after warmup); `libxml-ruby` has no JRuby build.
-TruffleRuby's JIT narrows the FFI-vs-pure-Ruby gap for the remaining
-backends, so `rexml` moves ahead of `nokogiri` and `oga` falls to last.
+Once TruffleRuby's JIT has warmed up, it runs the pure-Ruby `rexml` faster
+than the FFI-bound backends, so `rexml` moves ahead of `libxml` and
+`nokogiri`, and `oga` falls to last.
 
 ## Supported Ruby Versions
 
