@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Prefer `rexml` over `libxml` on TruffleRuby. Once TruffleRuby's JIT has warmed up, `rexml` parses about 1.4 times as fast as `libxml` on TruffleRuby 40.1.1, so TruffleRuby's auto-detection now picks `rexml` even where `libxml-ruby` is installed, unless a parser library is already loaded. Select `libxml` explicitly with `MultiXML.parser = :libxml` to keep it.
 - Replace the parser benchmark suite (`benchmark.rb` and `rake benchmark`) with a [duel-rank](https://github.com/sferik/duel-ruby/tree/main/plugins/rank) rank (`duel/parsers_rank.rb`), which checks that `PARSER_PREFERENCE` is still fastest first by parsing the same shapes of XML. Run it with `bundle exec duel rank`. CI runs it weekly on each engine, and on pull requests that change the order, a parser or the dependencies, and fails if a later parser is more than 10% faster than an earlier one with 99% confidence, measuring every pair of parsers, not only neighbors.
 
 ### Fixed
