@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby-version: ["4.0", "jruby-10.0", "jruby-10.1", "truffleruby"]
+        ruby-version: ["4.0", "4.1", "jruby-10.0", "jruby-10.1", "truffleruby"]
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
