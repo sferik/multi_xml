@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Parse zero-padded years and weeks as decimal in the ISO week date fallback, so dates such as `2020-W08` and `2020-W09` work on affected JRuby versions.
+- Ignore processing instructions with the Ox parser, as the other parsers do. Their content was added to the text and the attributes of the element around them, so `<root>con<?a b?>tent</root>` was parsed as `"conbtent"`.
+- Fix a `NoMethodError` with the Oga parser when a line break after the XML declaration, a comment or a processing instruction comes before the root element.
 
 ## [0.9.1] - 2026-05-04
 

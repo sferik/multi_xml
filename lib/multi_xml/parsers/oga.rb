@@ -24,7 +24,8 @@ module MultiXML
       # @raise [LL::ParserError] if XML is malformed
       def parse(io, namespaces: :strip)
         doc = ::Oga.parse_xml(io)
-        node_to_hash(doc.children.first, mode: namespaces)
+        root = doc.children.find { |node| node.instance_of?(::Oga::XML::Element) }
+        node_to_hash(root, mode: namespaces)
       end
 
       # Collect child nodes into a hash (Oga-specific implementation)
