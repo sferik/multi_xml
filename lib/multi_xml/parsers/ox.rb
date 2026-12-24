@@ -78,18 +78,30 @@ module MultiXML
           @stack << child
         end
 
-        # Handle an attribute
+        # Handle start of a processing instruction or the XML declaration
         #
-        # Ignored outside an element (e.g. attributes on the XML declaration
-        # such as `<?xml version="1.0"?>`, which fire before any `start_element`).
+        # Ox reports their content through `attr` and `text`, as if it belonged
+        # to the current element, so collect it in a hash that is thrown away.
+        #
+        # @api private
+        # @param _target [String] Target of the instruction (unused)
+        # @return [void]
+        def instruct(_target) = @stack << {}
+
+        # Handle end of a processing instruction or the XML declaration
+        #
+        # @api private
+        # @param _target [String] Target of the instruction (unused)
+        # @return [void]
+        def end_instruct(_target) = @stack.pop
+
+        # Handle an attribute
         #
         # @api private
         # @param name [Symbol, String] Attribute name
         # @param value [String] Attribute value
         # @return [void]
         def attr(name, value)
-          return if @stack.size < 2
-
           name = name_string(name)
           return if xmlns_decl?(name) && !@preserve
 

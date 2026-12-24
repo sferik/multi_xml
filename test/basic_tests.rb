@@ -31,6 +31,14 @@ module ParserBasicTests
   def test_xml_with_processing_instruction
     assert_equal({"root" => "content"}, MultiXML.parse('<?xml version="1.0"?><root>content</root>'))
   end
+
+  def test_ignores_processing_instruction_with_text
+    assert_equal({"root" => "content"}, MultiXML.parse("<?a b?><root>con<?a b?>tent</root><?a b?>"))
+  end
+
+  def test_ignores_processing_instruction_with_attributes
+    assert_equal({"root" => {"id" => "1"}}, MultiXML.parse('<root id="1"><?a id="2" b="3"?></root>'))
+  end
 end
 
 # Tests for parsers that properly raise errors on invalid XML (excludes Oga)
