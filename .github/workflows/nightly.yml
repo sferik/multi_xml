@@ -1,0 +1,47 @@
+name: nightly
+
+# The development versions of Ruby, for an early look at what's coming. They
+# run once a night rather than on every pull request, as a failure is often
+# Ruby's and not this library's. A failure here fails the run, but holds up
+# nothing.
+on:
+  schedule:
+    - cron: "19 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: [ruby-head, jruby-head, truffleruby-head]
+        platform: [ubuntu-latest, windows-latest]
+        exclude:
+          - ruby-version: truffleruby-head
+            platform: windows-latest
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ matrix.ruby-version }}
+        bundler-cache: false # Do not bundle install yet, need recent versions for Windows
+    # TruffleRuby is still experimental, and its JVM has crashed on exit after
+    # every test passed, so its failure only leaves a warning
+    - id: tests
+      name: Run tests
+      continue-on-error: ${{ matrix.ruby-version == 'truffleruby-head' }}
+      env:
+        JRUBY_OPTS: ${{ startsWith(matrix.ruby-version, 'jruby') && '--debug' || '' }}
+      run: |
+        gem install bundler
+        bundle install
+        bundle exec rake test
+    - name: Note an advisory failure
+      if: matrix.ruby-version == 'truffleruby-head' && steps.tests.outcome == 'failure'
+      run: echo "::warning title=TruffleRuby::The tests failed on truffleruby-head, which is allowed to fail"

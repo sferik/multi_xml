@@ -13,45 +13,31 @@ on:
 
 jobs:
   test:
+    # The development versions of Ruby run nightly instead (see nightly.yml)
     strategy:
       matrix:
-        ruby-version: ['3.2', '3.3', '3.4', '4.0', '4.1', 'jruby-10.0', 'jruby-10.1', 'ruby-head', 'jruby-head', 'truffleruby-head']
+        ruby-version: ['3.2', '3.3', '3.4', '4.0', '4.1', 'jruby-10.0', 'jruby-10.1']
         platform: [ubuntu-latest, macos-latest, windows-latest]
         exclude:
-          - ruby-version: truffleruby-head
-            platform: windows-latest
           # GitHub runs only a few macOS jobs at once for the whole account,
           # so macOS runs 3.4, 4.0 and JRuby 10.1 alone. The rest still run
-          # on Linux, and all but TruffleRuby on Windows too.
+          # on Linux and Windows.
           - { ruby-version: '3.2', platform: macos-latest }
           - { ruby-version: '3.3', platform: macos-latest }
           - { ruby-version: jruby-10.0, platform: macos-latest }
-          - { ruby-version: ruby-head, platform: macos-latest }
-          - { ruby-version: jruby-head, platform: macos-latest }
-          - { ruby-version: truffleruby-head, platform: macos-latest }
     runs-on: ${{ matrix.platform }}
-    # The -head Rubies, TruffleRuby included, can fail without failing the
-    # run (or the badge). TruffleRuby is still experimental, and its JVM
-    # has crashed on exit after every test passed.
 
     steps:
     - uses: actions/checkout@v7
-    - id: ruby
-      name: Set up Ruby
-      continue-on-error: ${{ endsWith(matrix.ruby-version, '-head') }}
+    - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
         ruby-version: ${{ matrix.ruby-version }}
         bundler-cache: false # Do not bundle install yet, need recent versions for Windows
-    - id: tests
-      name: Run tests
-      continue-on-error: ${{ endsWith(matrix.ruby-version, '-head') }}
+    - name: Run tests
       env:
         JRUBY_OPTS: ${{ startsWith(matrix.ruby-version, 'jruby') && '--debug' || '' }}
       run: |
         gem install bundler
         bundle install
         bundle exec rake test
-    - name: Note an advisory failure
-      if: steps.ruby.outcome == 'failure' || steps.tests.outcome == 'failure'
-      run: echo "::warning title=Advisory failure::A step failed, but this job is allowed to fail, so the build still passes"
